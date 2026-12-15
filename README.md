@@ -1,24 +1,26 @@
-# Kartenwerkstatt Wädenswil
-Eigenständiger zweiter Geografie-Escape-Room von Reto Speerli. Zum Spielen index.html direkt öffnen oder als index.html auf GitHub Pages hochladen. Die Einzeldatei enthält Three.js und alle benötigten Karten. Das vollständige ZIP enthält ausserdem die editierbare ES-Modul-Fassung modular.html mit spiel.js, three.js, orte.json und assets. Diese Fassung über HTTP öffnen. Es ist kein Build-Schritt erforderlich.
+# Kartenwerkstatt · Escape-Room
 
-## Unterricht
-1. Kartenmuseum. Klicke ins Bild und sieh dich mit der Maus um. WASD oder Pfeiltasten zum Gehen. Escape gibt die Maus frei. Wenn die Mausbindung nicht möglich ist, ziehe die Maus und klicke direkt auf Objekte. H zeigt die Hilfe.
-   - 12 grüne Tafeln an vier Wänden. Klicke unter jeder Karte eine von drei Antworten an. Zum Ändern eine andere Antwort anklicken.
-   - 9 braune Karten mit Höhenlinien. Nimm jeweils eine Karte und klicke auf das passende Quadrat im Sand. Die Tür liegt im Norden. Die Karten lassen sich versetzen, belegte Plätze tauschen. Mit Q die Auswahl aufheben.
-   - Rechtsklick auf das Gelände zum Begehen. Leertaste bringt dich zurück. Auch R oder Escape beenden den kleinen Massstab.
-   - Leeres Kästchen bedeutet offen, Kreis bedeutet bearbeitet. Der rote Buzzer an der Südostecke prüft so oft du möchtest. Grün mit Häkchen bedeutet richtig, Rot mit Kreuz bedeutet falsch. Nach jeder Änderung ist das betreffende Kästchen wieder ein Kreis. Löse alle 21 Aufgaben und gehe in die grüne Tür.
-2. Kartenpaare. Vier Runden mit je fünf Paaren. Obere Reihe Landeskarte, untere Reihe SWISSIMAGE. Die Schaltfläche «Offen üben» vereinfacht den Einstieg. Gefundene Paare anklicken, um den Ortsnamen und beide Bilder gross zu sehen.
-   - Anschliessend drei Gelände-Runden. Pro Reihe eine Ansicht wählen. Höhenlinien, Schrägansicht und West-Ost-Profil müssen dasselbe Gelände darstellen.
-3. Zehn Karten und zehn Luftbilder in zufälliger Reihenfolge platzieren. Das Bildzentrum zählt. Gehen mit WASD oder Pfeiltasten, Shift beschleunigt, Maus ziehen zum Umsehen. M wechselt die Perspektive. In der Draufsicht mit dem Rad zoomen und durch Ziehen verschieben. Ein Klick setzt das Schild. Über «Alle 20» jede Tafel erneut auswählen. Nach 20 Tafeln prüfen. 12 Treffer innerhalb von je 150 m genügen. Die Auswertung zeigt Orte und Entfernungen. Einen Ort wählen, um das richtige Ziel auf der Karte zu sehen. Bei weniger als 12 Treffern ist Verbessern möglich.
+## Start
+index.html funktioniert als Einzeldatei. Zum Veröffentlichen auf GitHub Pages genügt sie im Hauptverzeichnis. Die editierbare Variante modular.html lädt main.js und die übrigen Module direkt per HTTP(S), ohne Build-Schritt. Für die Entwicklung diese Variante verwenden. Änderungen in JS-Dateien wirken nicht auf den eingebetteten Stand der Einzeldatei. Für die Veröffentlichung direkt aus den Quellen kann modular.html im veröffentlichten Ordner als index.html mit allen Modulen und Assets dienen. Die interaktiven Wandseiten benötigen Internet. Die Vorschauen und der übrige Raum sind lokal enthalten.
 
-## Daten und Import
-Die Bodenkarte in Raum 3 stammt aus Waedenswil_1500x2500mm_Karte(1).pdf (150 × 250 cm, Druckmassstab 1:5000, © swisstopo). Die 12 Bodenkacheln bilden zusammen 5400 × 9000 Pixel. Die LV95-Ausrichtung der ganzen Seite einschliesslich Rand wurde per Bildabgleich an 20 Orten ermittelt. West 2688348,4, Süd 1222771,9, Ost 2695848,4, Nord 1235271,9. Die Genauigkeit des Abgleichs liegt in der Grössenordnung weniger Meter. Die Karte wird in Geh- und Draufsicht verwendet.
+## Bedienung
+Neues Spiel beginnt in Level 0. Namen mit mindestens sechs Buchstaben A–Z verwenden. Ä, Ö und Ü werden AE, OE und UE. Leerzeichen, Ziffern und Sonderzeichen sind ungültig. Ein Pseudonym genügt. Die lokalen Vigenère-Codes sind ein Spieleinstieg, keine sichere Anmeldung. Es werden weder Konten angelegt noch Zwischenstände auf einem Server gespeichert.
 
-Die Signaturen und Memorykarten stammen von © swisstopo. WMS https://wms.geo.admin.ch/ mit ch.swisstopo.pixelkarte-farbe-pk25.noscale sowie ch.swisstopo.swissimage, EPSG:2056. Gebiet E 2688000 bis 2697000, N 1223000 bis 1237000. 500 m Seitenlänge entsprechen 320 Pixeln im Memory. Das ist die Darstellung der Landeskarte 1:25 000. Der Bildschirmmassstab ändert sich beim Zoomen. Mittelpunkte siehe orte.json, jeweils Name, E, N. Grundlage SearchServer von geo.admin.ch und regionale Referenzpunkte. Bei Neuhof, Bahnhof, Höhronen und Teufenbachweiher sind repräsentative Ausschnitte gewählt. Beichlen entspricht dem im Auftrag als Beicheln bezeichneten Ort.
+Maus zum Umsehen, WASD oder Pfeiltasten zum Gehen, Linksklick mit dem Fadenkreuz zum Bedienen. K und P öffnen die Wandstationen. Esc schliesst die Ansicht oder gibt den Mauszeiger frei. Klicke ins Labor, um die Maus wieder zu binden. Raum zurücksetzen startet nur den aktuellen Raum neu.
 
-Eigenes Bildpaar optional auf der Startseite als JPG, PNG oder WebP ohne Legende, Rahmen, Drehung oder Seitenränder auswählen. Die LV95-Grenzen des gemeinsamen Ausschnitts in Metern eingeben. Auch der Rand jedes Quadrats muss enthalten sein. Die Dateien bleiben im Browser. Die Signaturen im ersten Raum behalten ihre geprüften Beispiele. Die Bilder der Räume 2 und 3 werden aus dem Import neu zugeschnitten. Kein Speicherstand nach einem Neuladen.
+## Räume
 
-## Gelände
-Die neun Modelle sind didaktische, unveränderbare Geländeformen nach dem Aufgabenprinzip der Bildvorlage. Sie stellen keine realen Orte in Wädenswil dar. Die braunen Höhenlinien liegen 10 m auseinander, jede fünfte ist kräftiger. Dunkle Striche zeigen ausgewählte Steilflächen in Fallrichtung, vereinfacht und keine amtliche Felszeichnung. Feldbreite 500 m. Die Profile verlaufen genau durch die Mitte von West nach Ost und sind zur Lesbarkeit vertikal überhöht. Die Geometrie und die drei Ansichten jeder Form entstehen in terrain.js aus demselben Dreiecksnetz. Die Nummern der PNG-Dateien im Ordner Gelaendekarten ordnen die drei zusammengehörenden Ansichten einander zu. Sie entsprechen absichtlich keinen festen Buchstaben im Spiel. Buchstaben und Positionen werden bei jedem Start gemischt.
+- Level 0 führt in die Steuerung ein. Rechtsklick auf das Modell, kurz gehen und mit Leertaste zurückspringen. Die Bildtafeln vom Westtisch nehmen und auf die Hügel stecken. Mit Q die Auswahl zurücklegen. Alle neun Zuordnungen am Buzzer prüfen. Ein roter Rand bedeutet, dass die Tafel versetzt werden muss.
+- Level 1 und 2 sind Durchgänge. Die Türen öffnen sich selbst. Die bisherigen Zugangscodes bleiben gültig.
+- Level 3 hat zwölf Wandbilder. Ein Begriffsschild nehmen und das Bild anklicken. Der Kreis steht für eine eingehängte Antwort. Der Buzzer zwischen den Tischen zeigt Häkchen und Kreuze. Alle zwölf Schilder müssen passen. Auf der Nordwand befinden sich links die Landeskarte und rechts ThingLink.
+- Level 4 beginnt mit 20 Paaren. Nach dem letzten Paar erscheint die Bodenkarte. Alle zwanzig Luftbildtafeln verteilen. Der Fusspunkt des Pflocks zählt. Der Buzzer prüft die Abweichung vom Bildzentrum. Zwölf Treffer innerhalb von je 150 m genügen. Der Levelcode startet immer beim Memory.
 
-Die Anleitung zur künftigen Übernahme der Login- und Tutorial-Funktionen steht im Initialprompt.md. Diese Erweiterungen sind kein Bestandteil des vorliegenden Museumsumbaus.
+## Herkunft und Genauigkeit
+
+Die Bildtafeln A bis I zeigen direkt die Ausschnitte aus dem eingescannten Arbeitsblatt. Die geschlossenen Kurven wurden als Höhenstufen ausgewertet. raster.js enthält die interpolierten Höhen für ein gemeinsames Netz. Die Vorlage enthält keine Messhöhen. Die Zwischenflächen, Höhenüberhöhung und Abstände zwischen den neun Gruppen sind modelliert. Die Zuordnung richtet sich nach den neun Ausschnittsbereichen.
+
+Landeskarte und Luftbilder © swisstopo aus der vorhandenen Kartenwerkstatt. Die beiden Bildbögen enthalten je 20 Ausschnitte zu 500 m. Die 12 separaten Bodenbildkacheln stammen aus der hochgeladenen Wädenswil-Karte. LV95-Seitenrahmen einschliesslich Rand gemäss bisherigem Bildabgleich von 2688348.4 / 1222771.9 bis 2695848.4 / 1235271.9. Die Koordinaten der Bildzentren stehen in orte.js.
+
+## Erweiterungen
+
+Die Reihenfolge steht in levels.js, die Zugangswörter in crypto.js. Neue Levels hinten anhängen. engine.js enthält die gemeinsame Steuerung. raum.js stellt Bildtafeln, Tisch, Buzzer und Ladefunktionen bereit. tests.mjs prüft Namen und persönliche Zugangscodes. Three.js und three-mesh-bvh samt Lizenzen liegen in vendor.

@@ -1,18 +1,285 @@
-<!doctype html><html lang="de-CH"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kartenwerkstatt · Wädenswil</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#112f30;color:#142f30;font:17px/1.45 system-ui,sans-serif}button,input{font:inherit}button{border:1px solid #c4cbc1;background:#fffdf5;color:inherit;padding:11px 17px;border-radius:8px;font-weight:650;cursor:pointer}button:hover,button:focus-visible{outline:3px solid #eb993d;outline-offset:1px}button:disabled{opacity:.45;cursor:default;outline:none}button.accent,.active{background:#f9ba52;color:#173433;border-color:#e8a341}button.dark{background:#145951;color:white;border-color:#145951}h1,h2,h3,p{margin:0 0 16px}h1{font:normal clamp(46px,6vw,96px)/.99 Georgia;letter-spacing:-.045em}h2{font:normal clamp(29px,3vw,50px)/1.1 Georgia}small,.tag{font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:1.8px}.tag{color:#17695b;margin-bottom:14px}#home,#view,#hud,#panel{position:fixed;inset:0}#home{background:#f6f3e9;display:grid;grid-template-columns:1fr 1fr;overflow:auto}article{padding:6vw;align-self:center}#hero{position:relative;min-height:360px;overflow:hidden;background:#315954}#hero canvas{width:100%;height:100%;position:absolute;object-fit:cover}#hero span{position:absolute;bottom:24px;right:24px;color:white;background:#133a38;padding:9px 16px;border-radius:6px;font-size:13px}#home ol{padding:0;list-style:none;margin:28px 0}#home li{border-top:1px solid #bdc7ba;padding:12px 0}#home b{color:#177263;margin-right:20px}#start{width:100%;font-size:19px;padding:16px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;font-size:14px}input{max-width:100%;padding:6px}label{display:block;font-size:14px;margin:7px 0}#bounds{width:100%}#view{touch-action:none;width:100%;height:100%;cursor:crosshair}#hud{pointer-events:none;color:white}#hud>*{pointer-events:auto}#bar,#actions,#tray,#guide,#credit{position:absolute;background:#103c3aef;border:1px solid #ffffff42;border-radius:12px;box-shadow:0 6px 22px #08272744;padding:10px 15px}#bar,#actions{display:flex;align-items:center;gap:9px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;justify-content:center;flex-wrap:wrap}#bar{top:14px}#bar strong{color:#ffd08a}#actions{bottom:18px}#hud button{color:#173433;font-size:14px;padding:8px 13px}#tray{left:14px;top:85px;width:clamp(170px,22vw,290px)}#tray canvas{width:100%;display:block;margin:9px 0;border-radius:5px}#tray div{display:flex;justify-content:space-between;align-items:center;font-size:14px}#guide{right:12px;top:85px;max-width:270px;font-size:14px}#credit{bottom:0;right:0;border:0;font-size:10px;padding:3px 7px}#panel{background:#0c292ac9;display:grid;place-items:center;overflow:auto;padding:2vw}#paper{width:min(1020px,98%);padding:clamp(18px,3vw,42px);background:#f6f3e9;border-radius:17px;box-shadow:0 18px 85px #0005}#paper.narrow{width:min(550px,98%)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.quiz{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center}.quiz canvas{width:100%;border:1px solid #b0bcb2;border-radius:10px}.quiz button{display:block;width:100%;text-align:left;margin-bottom:10px}.right{background:#d3edcd!important}.wrong{background:#fcd6be!important}#feedback{min-height:3em;font-weight:600;margin:10px 0}.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:min(100%,96vh);margin:auto}.cards button{padding:0;aspect-ratio:1;overflow:hidden;border:2px solid #285f54;background:repeating-linear-gradient(50deg,#174c45 0 8px,#1d564e 8px 10px);color:white;font:normal 32px Georgia;display:grid;place-items:center}.cards button:nth-child(n+6){background:repeating-linear-gradient(-50deg,#305971 0 8px,#36627c 8px 10px)}.cards button:disabled{opacity:1;border:3px solid #479556}.cards canvas{width:100%;display:block}.cards .chosen{outline:4px solid #ffa72a}#msg{color:#953710}#paper p{max-width:68ch}#paper .tag{margin:0 0 10px}#paper .feedback{padding:10px;background:#dde8dd}#paper table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px;border-bottom:1px solid #d2d9cf}td:last-child{text-align:right}[hidden]{display:none!important}
-@media(max-width:760px){#home,.quiz{grid-template-columns:1fr}#hero{min-height:260px;grid-row:1}#paper{width:100%}.quiz{gap:12px}.quiz canvas{max-width:250px;margin:auto}#tray{width:145px;left:4px;padding:7px}#tray small{font-size:10px}#bar,#actions{font-size:13px;padding:5px;gap:4px}#guide{max-width:175px;font-size:12px}#hud button{padding:6px;font-size:12px}.cards{gap:4px}.cards button{font-size:18px}#credit{display:none}}
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10171d">
+  <title>Kartenwerkstatt · Escape-Room</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; --ink:#e8f2f4; --muted:#a6bac1; --accent:#84e6d3; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#10171d; color:var(--ink); }
+    [hidden] { display:none !important; }
+    #viewport { position:fixed; inset:0; overflow:hidden; }
+    #viewport canvas { display:block; width:100%; height:100%; touch-action:none; outline:none; }
+    .overlay { position:fixed; inset:0; z-index:10; display:grid; place-items:center; overflow:auto; padding:20px; background:rgba(5,12,18,.67); backdrop-filter:blur(5px); }
+    .panel { width:min(100%,520px); padding:clamp(20px,4vw,36px); background:linear-gradient(150deg,#202e38,#111b23); border:1px solid #52636a; border-radius:18px; box-shadow:0 24px 80px #0009; }
+    .start-panel { width:min(100%,820px); }
+    .tag { color:var(--accent); letter-spacing:.19em; text-transform:uppercase; font-size:.72rem; font-weight:750; }
+    h1 { font-size:clamp(2rem,5vw,3.4rem); line-height:1.04; margin:12px 0; }
+    h2 { margin:8px 0 16px; font-size:1.45rem; }
+    p, li { line-height:1.55; }
+    .muted, small { color:var(--muted); }
+    .forms { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:24px; }
+    form { display:grid; align-content:start; gap:10px; border:1px solid #43555d; padding:18px; border-radius:12px; }
+    form h2 { font-size:1.1rem; margin:0 0 4px; }
+    label { font-size:.87rem; color:var(--muted); }
+    input, button { font:inherit; border-radius:8px; padding:12px; }
+    input { width:100%; background:#0e171d; border:1px solid #5c717b; color:var(--ink); text-transform:uppercase; }
+    button { cursor:pointer; border:1px solid transparent; background:var(--accent); color:#102724; font-weight:750; }
+    button:hover { filter:brightness(1.1); }
+    button:focus-visible, input:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+    button.secondary { background:transparent; border-color:#657b83; color:var(--ink); }
+    .actions { display:grid; gap:10px; margin-top:22px; }
+    .error { min-height:1.3em; margin:0; color:#ffadad; font-size:.86rem; }
+    #rideBanner { position:fixed; z-index:4; top:16px; left:50%; transform:translateX(-50%); width:min(720px,calc(100% - 340px)); padding:12px 18px; background:#122632eb; border:1px solid #78b8c2; border-radius:10px; color:#e1f6f5; text-align:center; font-size:.88rem; pointer-events:none; }
+    @media(max-width:760px){#rideBanner{top:58px;width:calc(100% - 24px);}}
+    #reset { position:fixed; z-index:3; top:16px; right:16px; background:#0f1c24b8; color:#e0ecef; border:1px solid #7c909980; font-size:.8rem; padding:8px 12px; font-weight:500; }
+    #crosshair { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; pointer-events:none; width:22px; height:22px; color:white; filter:drop-shadow(0 1px 2px #000); }
+    #crosshair svg { display:none; width:100%; height:100%; }
+    #crosshair .aim { display:block; }
+    #crosshair.hand .aim, #crosshair.holding .aim { display:none; }
+    #crosshair.hand .handIcon, #crosshair.holding .holdIcon { display:block; }
+    #crosshair.hand, #crosshair.holding { width:27px; height:27px; }
+    #captureHint { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:2; max-width:90%; width:max-content; background:#111c24d9; color:white; border:1px solid #758a94; border-radius:8px; padding:10px 16px; font-size:.9rem; pointer-events:none; text-align:center; }
+    #nextCode { display:block; text-align:center; letter-spacing:.15em; font:bold clamp(1.5rem,6vw,2.5rem) ui-monospace,monospace; color:var(--accent); padding:18px 8px; border:1px dashed #74aaab; border-radius:10px; user-select:all; overflow-wrap:anywhere; }
+    #numberPad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    #numberPad button { background:#31434f; color:var(--ink); font-size:1.25rem; padding:12px; }
+    #doorCode.numeric { text-align:center; font: bold 2rem monospace; letter-spacing:.35em; }
+    #doorCode.longPin { font-size:clamp(1.15rem,4.5vw,1.75rem); letter-spacing:.10em; }
+    #taskBanner { position:fixed; z-index:3; top:16px; left:50%; transform:translateX(-50%); width:max-content;max-width:calc(100% - 315px); padding:7px 15px; background:#101e27e8; border:1px solid #87b2b9; border-radius:10px; box-shadow:0 8px 26px #0005; text-align:center; pointer-events:none; }
+    #taskStep { display:none; font-size:.7rem; color:var(--accent); font-weight:750; letter-spacing:.12em; margin-bottom:5px; }
+    #taskText { margin:0; line-height:1.35; font-size:clamp(.85rem,2vw,1.12rem); font-weight:600; }
+    #rotationHint { position:fixed; z-index:3; bottom:16px; left:16px; padding:9px 12px; border-radius:8px; border:1px solid #72898d75; background:#10212bd9; color:#d8e8eb; font-size:.78rem; line-height:1.65; pointer-events:none; }
+    #rotationHint kbd { color:var(--accent); font-weight:bold; }
+    #crosshair.distant { color:#979fa3; opacity:.65; }
+    #reachHint { position:fixed; z-index:3; bottom:18px; left:50%; transform:translateX(-50%); color:#e0e3e5; background:#12191fbb; padding:5px 10px; border-radius:5px; font-size:.78rem; white-space:nowrap; pointer-events:none; }
+    #blackout { position:fixed; inset:0; z-index:8; background:#000; opacity:0; pointer-events:none; transition:opacity 1s ease-in-out; }
+    #blackout.black { opacity:1; }
+    #success { background:#000; backdrop-filter:none; }
+    #fatal { background:#10171d; }
+    /* Recherche-Browser: eigener modaler 2D-Bildschirm, keine HUD-Einblendung. */
+    #researchBrowser { width:85vw; height:85vh; max-width:96vw; max-height:96vh; padding:0; border:1px solid #7896b6; border-radius:12px; background:#fff; color:#17324f; color-scheme:light; box-shadow:0 24px 80px #0009; overflow:hidden; }
+    #researchBrowser::backdrop { background:#06101be8; }
+    #researchBrowser[open] { display:flex; flex-direction:column; }
+    #researchToolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; background:#e5eef9; border-bottom:1px solid #adc1d8; }
+    #researchBookmarks { display:flex; flex:1 1 auto; flex-wrap:wrap; gap:5px; }
+    #researchToolbar button { font-size:.87rem; font-weight:600; padding:8px 11px; background:#f8fbff; border:1px solid #b5c9e1; color:#174d89; border-radius:6px; }
+    #researchToolbar button[aria-pressed="true"] { background:#1959a3; color:#fff; border-color:#1959a3; }
+    #researchToolbar button:focus-visible { outline:3px solid #2368ba; outline-offset:2px; }
+    #researchToolbar #researchExternal { background:#1959a3; color:white; margin-left:auto; }
+    #researchToolbar #researchClose { font-size:1.25rem; line-height:1; padding:7px 12px; }
+    #researchFrame { flex:1 1 0; min-height:0; width:100%; border:0; background:white; }
+    @media(max-width:720px){#researchBrowser{width:96vw;height:92vh;}#researchToolbar button{font-size:.78rem;padding:6px 8px;}}
+    #quizDialog { align-items:start; }
+    #quizDialog .panel { width:min(100%,1040px); font-size:1.25rem; line-height:1.65; background:#15232d; }
+    #quizDialog h2 { font-size:clamp(1.5rem,3vw,2rem); }
+    #quizDialog .quizQuestion { padding:20px; border-color:#78949e; }
+    #quizDialog .quizQuestion legend { font-size:1.35rem; line-height:1.5; }
+    #quizDialog .quizQuestion label { font-size:1.25rem; line-height:1.6; padding:12px; background:#233946; border-radius:8px; align-items:flex-start; }
+    #quizDialog .quizQuestion label:has(input:checked) { background:#345565; outline:2px solid #9abfc9; }
+    #quizDialog .quizQuestion input { flex:none; width:1.25rem; height:1.25rem; margin-top:.32em; }
+    #quizDialog .choiceExplanation { padding:12px; border-left:3px solid #84e6d3; color:#e7f3f5; }
+    #quizDialog .panel, #quizDialog .panel * { cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 29l3-10L23 2l7 7L13 26z' fill='%23ffe08a' stroke='%2316222c' stroke-width='2'/%3E%3Cpath d='M3 29l3-10 7 7z' fill='%23fff1d3' stroke='%2316222c'/%3E%3Cpath d='M23 2l7 7-4 4-7-7z' fill='%23f39c9c'/%3E%3C/svg%3E") 3 29, pointer; }
+    @media(max-width:600px){#quizDialog .panel,#quizDialog .quizQuestion label{font-size:1.15rem;}#quizDialog .quizQuestion legend{font-size:1.2rem;}}
+    #quizItems { display:grid; gap:14px; }
+    .quizQuestion { border:1px solid #43555d; border-radius:10px; padding:13px; margin:0; min-width:0; }
+    .quizQuestion legend { font-weight:650; padding:0 7px; color:var(--ink); }
+    .quizQuestion label { display:flex; align-items:center; gap:9px; margin:8px 0; color:var(--ink); cursor:pointer; }
+    .quizQuestion input { width:auto; accent-color:var(--accent); }
+    .quizPhasePool,.quizPhaseOrder { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+    .quizPhasePool button,.quizPhaseOrder button { display:grid; justify-items:center; gap:5px; background:#263944; border:1px solid #73858b; color:var(--ink); padding:8px; min-width:95px; font-size:.8rem; }
+    .quizPhasePool svg,.quizPhaseOrder svg { width:52px; height:52px; }
+    .quizFeedback { white-space:pre-line; color:#bfe2dc; line-height:1.5; }
+    #quizReward { text-align:center; font:bold 2rem monospace; color:var(--accent); }
 
-#aim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1.5px #153a39;border-radius:50%;width:10px;height:10px;pointer-events:none}
-.tri{display:grid;grid-template-columns:1.1fr repeat(3,1fr);gap:7px;max-width:min(100%,83vh);margin:6px auto;align-items:center}
-.tri button{padding:1px;border:3px solid #bbcabe}.tri canvas{display:block;width:100%}.tri button:disabled{opacity:1}.tri .chosen{border-color:#de8811}.tri .hit{border-color:#25934f}.tri strong{font-size:clamp(11px,1.7vw,17px);overflow-wrap:anywhere}
+    @media (max-width:760px) { #taskBanner { top:58px;max-width:calc(100% - 24px); } }
+    @media (max-width:620px) { .forms { grid-template-columns:1fr; } }
+  #taskText { white-space:pre-line; }
+  .reviewTip{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;
+    background:#10212be8;color:#e1f7f4;font-size:.85rem;padding:7px 13px;border-radius:7px;
+    text-align:center;width:max-content;max-width:90vw;pointer-events:none;user-select:none}
+  .atlas{width:min(96vw,1100px);height:94dvh;max-height:none;max-width:none;box-sizing:border-box;padding:14px;border:1px solid #48616a;border-radius:18px;background:#11232d;color:#f1f6f8}
+.atlas[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,32%);gap:18px;align-items:center}
+.atlas::backdrop{background:#06101bea}
+.atlas .sheet{height:100%;width:100%;display:grid;place-items:center;min-height:0;overflow:hidden;background:#0b1821;border-radius:10px}
+.atlas canvas{width:min(100%,calc((94dvh - 32px)*.684));height:auto;display:block}
+.atlas aside{max-height:100%;overflow:auto;padding:10px;line-height:1.4}
+.atlas b{font-size:.76rem;letter-spacing:.12em;color:#84e6d3}
+.atlas h2{margin-top:12px}
+.atlas .legend{color:#c4d6dc}
+.atlas .notice{padding:12px;background:#223b47;border-radius:8px}
+.atlas button{display:block;width:100%;margin-top:8px}
+.atlas button:disabled{opacity:.45;cursor:default}
+@media(max-width:650px){.atlas[open]{display:block;overflow:auto}.atlas .sheet{height:auto}.atlas canvas{width:min(100%,40vh)}.atlas aside{max-height:none}}
+.tour progress{display:block;width:100%;height:9px;margin:6px 0;accent-color:#84e6d3}
+.tour .clue{font-size:.93rem;margin:10px 0;min-height:3em}
+.tour .choices button{display:grid;grid-template-columns:1.6em 1fr 1em;gap:6px;text-align:left;align-items:center;background:#213846;color:#fff;padding:5px 9px;margin:3px 0;font-size:.92rem}
+.tour .choices button[aria-pressed=true]{background:#84e6d3;color:#102724}
+.tour .choices button:hover{border-color:#84e6d3}
+.tour kbd{background:#0d202c;color:white;text-align:center;border-radius:4px;padding:2px}
+.tour button{padding:7px}.tour aside{box-sizing:border-box}
+.tour .area[aria-pressed=true],.tour .mix[aria-pressed=true]{color:#84e6d3;border-color:#84e6d3}
+.wallMap{position:fixed;top:0;left:0;width:1280px;height:720px;transform-origin:0 0;z-index:1;pointer-events:none;background:#102935}
+.wallMap[hidden],.wallMap header{display:none}
+.wallMap[data-screen="panorama"]:not(.focus){width:960px;height:480px}
+.wallMap iframe{display:block;border:0;width:100%;height:100%;min-height:0;background:#e8efed}
+.wallMap.focus{display:grid;grid-template-rows:auto minmax(0,1fr);width:96vw;height:94dvh;left:2vw;top:3dvh;transform:none!important;pointer-events:auto;z-index:100;box-shadow:0 0 0 100vmax #02101de0;border-radius:12px;overflow:hidden}
+.wallMap.focus header{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px;color:white}
+.wallMap strong{margin-right:auto}
+.wallMap a{color:#bcf9ea;font-size:14px}
+.wallMap button{width:auto;padding:8px 12px;margin:0}
+.wallMap .variant{background:#264752;color:white}
+
+.quiz .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.quiz .steps button{margin:0;padding:5px 0;background:#273f50;color:white;border:2px solid transparent}
+.quiz .steps .set,.quiz .steps .hit{background:#127462}
+.quiz .steps .miss{background:#973c34}
+.quiz .steps .chosen{border-color:#ffd766}
+.quiz h2{font-size:1.23rem;margin:8px 0}
+.quiz .notice,.quiz .clue{font-size:.9rem;margin:6px 0;padding:5px}
+.quiz .crest,.crestHUD{width:76px;height:89px;object-fit:contain;background:white;border:3px solid white;border-radius:6px}
+.crestHUD{position:fixed;left:16px;top:15%;z-index:5;pointer-events:none}
+.quiz .crest[hidden],.crestHUD[hidden]{display:none}
+.quiz .sheet canvas{width:min(100%,calc((94dvh - 32px)*.684));max-height:100%}
+.quiz.north .sheet canvas{aspect-ratio:1200 / 2065;width:min(100%,calc((94dvh - 32px)*.581));height:auto}
+.heldSign{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;padding:10px 24px;border-radius:5px;border:3px solid #243846;box-shadow:0 4px 14px #0006;font-weight:800;font-size:20px;pointer-events:none;z-index:5}
+.nameEditor{width:min(90vw,440px);background:#122532;color:white;padding:24px;border-radius:14px;border:1px solid #92dcd8}
+.nameEditor::backdrop{background:#061425ae}
+.nameEditor input{width:100%;box-sizing:border-box;margin-top:14px}
+.nameEditor form div{display:flex;gap:10px}
+.nameEditor label{font-weight:bold;font-size:1.2rem}
+.nameEditor p{color:#c4d9df}
+.tour:not(.quiz) .choices button:disabled{opacity:1;cursor:default}
+#flight{position:fixed;inset:0;z-index:40;touch-action:none;user-select:none;display:grid;place-items:center;color:#fff;font-variant-numeric:tabular-nums;background:linear-gradient(#05213750,transparent 20%,transparent 80%,#06182a55)}
+#flight button{padding:10px 16px}
+#flight .flightBar{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(94%,860px);display:flex;gap:12px;align-items:center;background:#071f31ed;border-radius:15px;padding:10px 15px;border:1px solid #ffffff48}
+#flight small{color:#83eace;font-size:.65rem;letter-spacing:2px;display:block}
+#flight .flightStats{margin-left:auto;color:#ffe596;font-weight:750}
+#flight .exit{color:#fff;border-color:#7493a5;background:#1b394b}
+#flight .flightPanel{padding:26px;width:min(420px,90vw);max-height:calc(100dvh - 135px);overflow:auto;background:#081e32f5;border:1px solid #94c8d882;border-radius:22px;text-align:center;box-shadow:0 16px 60px #03172b66;margin-top:44px;touch-action:pan-y}
+#flight .go{background:#ffda6a;width:100%;font-size:1.12rem}
+#flight .track{position:absolute;top:0;width:100%;height:5px;background:#14233155}
+#flight .track i{display:block;background:#ffe078;height:100%}
+#flight .target,#flight footer,#flight .pop{position:absolute;pointer-events:none;border-radius:24px;white-space:nowrap;padding:7px 15px;background:#071f31dc;font-weight:700}
+#flight .target{transform:translateX(-50%);color:#ffe18c;top:max(104px,23%)}
+#flight .lined{color:#8affe7}
+#flight .pop{bottom:19%;background:#ffdc75;color:#122742}
+#flight footer{bottom:16px;font-size:.88rem}
+#flight .medal{margin:22px auto 15px;width:94px;height:94px;line-height:76px;background:linear-gradient(135deg,white,var(--metal) 55%,#0003);border:8px double var(--metal);color:#13324a;font-size:54px;border-radius:50%;box-shadow:0 0 32px #fff1b344}
+@media(max-width:640px){#flight .flightBar{gap:5px;font-size:.8rem;padding:8px}#flight small{display:none}#flight button{padding:9px}#flight footer{font-size:.67rem}}
+#success.final .panel{width:min(1220px,96vw);display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);align-items:center;gap:clamp(16px,3vw,40px);padding:clamp(14px,2vw,28px)}
+#photoOpen{position:relative;display:block;padding:0;border:0;background:#081a25;overflow:hidden;cursor:zoom-in}
+#photoOpen img{display:block;width:100%;max-height:78dvh;object-fit:contain}
+#photoOpen span{position:absolute;bottom:10px;right:10px;border-radius:6px;font-size:.82rem;padding:7px 10px;background:#0a1b2adc;color:white}
+#success.final #successTitle{font-size:clamp(1.55rem,2.5vw,2.2rem);line-height:1.14}
+#success.final #successGrade{font-size:.85rem;color:var(--muted)}
+#photoZoom{background:#07121df7;max-width:none;max-height:none;width:100vw;height:100dvh;border:none;padding:0;overflow:auto}
+#photoZoom img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#photoZoom.big img{width:max(145vw,2048px);height:auto;cursor:zoom-out}
+#photoZoom button{position:fixed;top:12px;right:14px;z-index:1}
+@media(max-width:810px){#success.final{align-items:start;padding:10px}#success.final .panel{grid-template-columns:1fr}#photoOpen img{max-height:44dvh}}
 </style>
-<canvas id="view"></canvas>
-<section id="home"><article><div class="tag">Wädenswil &nbsp; / &nbsp; Escape-Room 02</div><h1>Karten&shy;werkstatt</h1><p style="margin-top:22px">Erkennst du Wädenswil aus der Luft? Öffne drei Türen und finde 20 Orte auf der grossen Bodenkarte.</p>
-<ol><li><b>01</b>Museum und AR-Sandbox</li><li><b>02</b>Karte und Luftbild verbinden</li><li><b>03</b>Die Bodenkarte begehen</li></ol>
-<button class="dark" id="start" disabled>Karten werden geladen …</button>
-<details><summary>Eigene Karte und eigenes Luftbild laden</summary><p>Beide Bilder müssen denselben nordorientierten Ausschnitt ohne Rand zeigen. Gib die Grenzen in LV95 an.</p><label>Landeskarte <input type="file" id="mapFile" accept="image/png,image/jpeg,image/webp"></label><label>Luftbild <input type="file" id="airFile" accept="image/png,image/jpeg,image/webp"></label><label>West, Süd, Ost, Nord in Metern<input id="bounds" value="2688000, 1223000, 2697000, 1237000"></label><button id="apply">Bildpaar übernehmen</button><p id="msg"></p></details></article>
-<div id="hero"><canvas id="cover" width="900" height="1250"></canvas><span id="source">1 : 25 000 &nbsp; · &nbsp; © swisstopo</span></div></section>
-<div id="hud" hidden><i id="aim" hidden></i><div id="bar"></div><div id="tray" hidden></div><div id="guide" hidden></div><div id="actions"></div><div id="credit">Geodaten © swisstopo</div></div>
-<div id="panel" hidden><div id="paper"></div></div>
-<script type="module" src="./spiel.js"></script></html>
+  <script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
+</head>
+<body>
+  <small style="position:fixed;bottom:6px;left:12px;color:white;text-shadow:0 1px 4px black;z-index:8;pointer-events:none">Karten © swisstopo</small>
+  <main id="viewport" aria-label="Interaktives 3D-Geografie-Labor"></main>
+  <div id="crosshair" aria-hidden="true" hidden>
+    <svg class="aim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v5m0 8v5M3 12h5m8 0h5"/><circle cx="12" cy="12" r=".7" fill="currentColor" stroke="none"/></svg>
+    <svg class="handIcon" viewBox="0 0 24 24" fill="white" stroke="#16232b" stroke-width="1.25" stroke-linejoin="round"><path d="M8 13V5a1.6 1.6 0 0 1 3.2 0v6-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v4c0 4-2.5 6-6 6h-2c-2.4 0-4-1.4-5.4-3.4L3.5 14a1.6 1.6 0 0 1 2.3-2.1L8 13Z"/></svg>
+    <svg class="holdIcon" viewBox="0 0 24 24" fill="white" stroke="#16232b" stroke-width="1.25" stroke-linejoin="round"><path d="M5 12V9a2 2 0 0 1 4 0V7a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5c0 5-3 7-7 7h-2c-3 0-5-2-6-4L3 14a2 2 0 0 1 2-2Z"/><path d="M9 9v4m4-5v5m4-3v3" fill="none"/></svg>
+  </div>
+  <div id="reachHint" hidden></div>
+  <aside id="rideBanner" role="status" aria-live="polite" hidden></aside>
+  <div id="blackout" aria-hidden="true"></div>
+  <div id="captureHint" hidden>Ins Labor klicken, um die Maussteuerung zu aktivieren.</div>
+  <aside id="taskBanner" role="status" aria-live="polite" hidden><p id="taskText"></p></aside>
+  <aside id="rotationHint" hidden><strong>Objekt drehen · 90°</strong><br><kbd>Q / E</kbd> &nbsp; links / rechts (Y)<br><kbd>R / F</kbd> &nbsp; vorne / hinten (X)<br><span id="rotationZ"><kbd>T / G</kbd> &nbsp; seitlich links / rechts (Z)</span></aside>
+  <button id="reset" type="button" hidden title="Gegenstände und Versuchsanordnung zurücksetzen">↻ Raum zurücksetzen</button>
+
+
+  <section class="overlay" id="start" aria-labelledby="startTitle">
+    <div class="panel start-panel">
+      <div class="tag">Wädenswil · Steuerungstest</div>
+      <h1 id="startTitle">Kartenwerkstatt</h1>
+      <p class="muted">Starte mit deinem Spielernamen im Tutorial. Mit deinem Namen und dem passenden Code kannst du später direkt am Anfang eines Levels weiterspielen.</p>
+      <div class="forms">
+        <form id="newForm" novalidate>
+          <h2>Neues Spiel starten</h2>
+          <label for="newName">Spielername</label>
+          <input id="newName" autocomplete="off" spellcheck="false" placeholder="Mindestens 6 Buchstaben" required>
+          <small>Nur Buchstaben A–Z. Ä, Ö und Ü werden umgewandelt.</small>
+          <button type="submit">Neues Spiel starten</button>
+          <p class="error" id="newError" role="alert"></p>
+        </form>
+        <form id="loginForm" novalidate>
+          <h2>Weiterspielen</h2>
+          <label for="loginName">Spielername (wie zuvor)</label>
+          <input id="loginName" autocomplete="off" spellcheck="false" required>
+          <label for="loginCode">Verschlüsselter Level-Code</label>
+          <input id="loginCode" autocomplete="off" spellcheck="false" required>
+          <button type="submit">Labor betreten</button>
+          <p class="error" id="loginError" role="alert"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="overlay" id="instructions" role="dialog" aria-modal="true" aria-labelledby="instructionTitle" hidden>
+    <div class="panel">
+      <div class="tag" id="instructionLevel"></div>
+      <h2 id="instructionTitle">Dein Auftrag</h2>
+      <p id="instructionIntro">Beobachte genau, stelle Vermutungen auf und überprüfe sie durch eigene Experimente.</p>
+      <div id="tutorialHelp">
+      <ul>
+       <li>Gehe mit WASD oder den Pfeiltasten. Bewege die Maus zum Umsehen.</li>
+       <li>Ziele mit dem Fadenkreuz. Klicke mit der linken Maustaste, wenn die Hand erscheint.</li>
+       <li>Rechtsklick auf das Gelände zum Aufsteigen. Mit der Leertaste springst du zurück. Esc gibt die Maus frei.</li>
+       <li>Notiere nach dem Durchgang deinen Namen, die nächste Levelnummer und den Code.</li>
+      </ul>
+      </div>
+      <div class="actions"><button id="go">Los geht’s!</button><button class="secondary home">Zurück</button></div>
+    </div>
+  </section>
+
+  <section class="overlay" id="success" role="dialog" aria-modal="true" aria-labelledby="successTitle" hidden>
+    <div class="panel">
+      <div>
+      <div class="tag" id="successTag"></div>
+      <h2 id="successTitle">Die Tür ist offen!</h2>
+      <p id="successGrade"></p><p id="successText"></p>
+      <div id="codeBlock"><output id="nextCode"></output><p id="codeHint" class="muted"></p></div>
+      <div class="actions"><button id="next">Nächstes Labor betreten</button><button class="secondary home">Zum Startbildschirm</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="overlay" id="codeDialog" role="dialog" aria-modal="true" aria-labelledby="codeTitle" hidden>
+    <div class="panel"><div class="tag">Türterminal</div><h2 id="codeTitle">Türöffner</h2>
+      <form id="doorForm" novalidate><label id="doorLabel" for="doorCode">Buchstabencode</label><input id="doorCode" autocomplete="off" spellcheck="false" maxlength="24" required><div id="numberPad" hidden></div><p id="doorError" class="error" role="alert"></p><button type="submit">Tür entriegeln</button><button type="button" id="doorCancel" class="secondary">Zurück ins Labor</button></form>
+    </div>
+  </section>
+  <section class="overlay" id="quizDialog" role="dialog" aria-modal="true" aria-labelledby="quizTitle" hidden>
+    <div class="panel"><div class="tag">Forschungsstation</div><h2 id="quizTitle"></h2><p id="quizDescription"></p>
+      <div id="quizItems"></div><p id="quizFeedback" class="quizFeedback" role="status"></p><div id="quizReward" hidden></div>
+      <div class="actions"><button id="quizCheck" type="button">Antworten überprüfen</button><button id="quizClose" type="button" class="secondary">Zurück ins Labor</button></div>
+    </div>
+  </section>
+  <dialog id="researchBrowser" aria-label="Schweizer Karte">
+    <header id="researchToolbar">
+      <nav id="researchBookmarks" aria-label="Wiki-Lesezeichen"></nav>
+      <button id="researchExternal" type="button">Im neuen Browser-Tab öffnen</button>
+      <button id="researchClose" type="button" aria-label="Recherche schliessen" title="Schliessen (ESC)">×</button>
+    </header>
+    <iframe id="researchFrame" title="Schweizer Karte" src="about:blank" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </dialog>
+  <section class="overlay" id="fatal" hidden><div class="panel"><h2>Das Labor konnte nicht geladen werden.</h2><p id="fatalText"></p><button onclick="location.reload()">Erneut laden</button></div></section>
+  <noscript>Bitte aktiviere JavaScript, um das Labor zu spielen.</noscript>
+  <dialog id="viewer" style="background:#102333;color:white;border:0;border-radius:16px">
+    <strong id="viewTitle"></strong>
+    <canvas id="view" style="display:block;width:82vw;height:65vh"></canvas>
+    Ziehen zum Drehen · Mausrad zum Zoomen <button id="closeView">Schliessen</button>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body></html>
