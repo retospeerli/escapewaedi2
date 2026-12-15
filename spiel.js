@@ -1,3 +1,6 @@
+import {museum} from './museum.js';
+import {models} from './terrain.js';
+let gallery,forms;
 import * as T from './three.js';
 const $=id=>document.getElementById(id),home=$('home'),view=$('view'),panel=$('panel'),paper=$('paper'),hud=$('hud'),tray=$('tray'),guide=$('guide');
 const mixed=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -49,7 +52,8 @@ function clearScene(){
 }
 function room(k){
  clearScene();level=k;top=false;done=false;station=null;zoom=1;panX=panZ=yaw=0;pitch=k===3?-.83:0;player.set(0,1.7,k===3?depth/2-2:4);
- const x=k===3?width/2+1.6:6,z=k===3?depth/2+1.6:6;
+ if(k===1){player.z=7.52;pitch=-.186}
+ const x=k===1?8.5:k===3?width/2+1.6:6,z=k===1?8.5:k===3?depth/2+1.6:6;
  const floor=plane(0,-.012,0,x*2,z*2,paint('#887f6a'));floor.rotation.x=-Math.PI/2;
  for(let sign of [-1,1]){
   plane(0,3,z*sign,2*x,6,paint('#d6ded4'));
@@ -60,7 +64,10 @@ function room(k){
   }
   for(let i=-z+1;i<z;i+=2)plane((x-.03)*sign,2.35,i,.06,4,paint('#71958e'),Math.PI/2);
  }
- if(k!==3){
+ if(k===1){
+  forms??=models();
+  gallery=museum({scene,player,questions,original,sihl,models:forms,draw:drawGallery,unlock,shuffle:mixed});
+ }else if(k===2){
   for(let i=-5;i<=5;i++)for(let j=0;j<2;j++){const m=plane(j?0:i,-.009,j?i:0,j?12:.012,j?.012:12,paint('#736b58'));m.rotation.x=-Math.PI/2}
   station=plane(-1.3,2,-z+.08,5.9,3.6,paint('#163d39'));
   plane(-1.3,3.31,-z+.12,5.6,.7,label('0'+k+'   /   '+titles[k].toUpperCase()));
@@ -71,7 +78,7 @@ function room(k){
   tiles.forEach((img,i)=>{let m=plane((Math.floor(i/4)-1)*width/3,0,((i%4)-1.5)*depth/4,width/3,depth/4,print(img));m.rotation.x=-Math.PI/2});
   ['NORD','OST','SÜD','WEST'].forEach((s,i)=>plane([0,x-.1,0,-x+.1][i],3,[-z+.1,0,z-.1,0][i],5,1,label(s),-i*Math.PI/2));
  }
- const dx=k===3?5:3.7;
+ const dx=k===1?6.68:k===3?5:3.7;
  door=plane(dx,1.5,-z+.15,2.1,3,paint('#24413f'));
  plane(dx,3.35,-z+.16,2.1,.48,label(k===3?'AUSGANG':'TÜR 0'+(k+1)));
  plane(dx+.7,1.4,-z+.18,.14,.46,paint('#ffbd53'));
@@ -94,14 +101,20 @@ function updateView(){
 function animate(t){
  frame=requestAnimationFrame(animate);const dt=Math.min(.06,(t-last)/1000);last=t;
  if(!panel.hidden)return;
- const hit=(a,b)=>Number(keys.has(a)||keys.has(b)),f=hit('w','arrowup')-hit('s','arrowdown'),r=hit('d','arrowright')-hit('a','arrowleft'),step=dt*(keys.has('shift')?10:4.8)/Math.max(1,Math.hypot(f,r));
+ const hit=(a,b)=>Number(keys.has(a)||keys.has(b)),f=hit('w','arrowup')-hit('s','arrowdown'),r=hit('d','arrowright')-hit('a','arrowleft'),step=dt*(level===1&&gallery.walking ? .44:keys.has('shift')?10:4.8)/Math.max(1,Math.hypot(f,r));
  if(top){panX=clamp(panX+r*step*2,-width/2,width/2);panZ=clamp(panZ-f*step*2,-depth/2,depth/2)}
  else{
- const x=level===3?width/2+1:5.5,z=level===3?depth/2+1:5.5;
+ const x=level===1?8:level===3?width/2+1:5.5,z=level===1?8:level===3?depth/2+1:5.5;
+ if(level===1){
+  const nx=clamp(player.x+step*(r*Math.cos(yaw)-f*Math.sin(yaw)),-x,x);
+  const nz=clamp(player.z-step*(f*Math.cos(yaw)+r*Math.sin(yaw)),-z,z);
+  gallery.move(nx,nz,yaw);
+  if(done&&player.z<-7.55&&Math.abs(player.x-door.position.x)<1)return advance();
+ }else{
  player.x=clamp(player.x+step*(r*Math.cos(yaw)-f*Math.sin(yaw)),-x,x);
  player.z=clamp(player.z-step*(f*Math.cos(yaw)+r*Math.sin(yaw)),-z,z);
  if(done&&player.z<-z+.6&&Math.abs(player.x-door.position.x)<1.2)return advance();
- }
+ }}
  updateView();renderer.render(scene,camera)
 }
 function button(title,fn,style=''){
@@ -112,24 +125,47 @@ function modal(html,narrow=false){
 }
 function close(){panel.hidden=true;paper.replaceChildren();keys.clear();renderHUD()}
 function intro(){
- const text=['','Untersuche den markierten Bereich auf der Landeskarte. Wähle die passende Bedeutung. Nach zwölf richtigen Zuordnungen öffnet sich die Tür.','Finde zu jeder Karte das passende Luftbild. Die obere Reihe zeigt Karten, die untere Luftbilder. Beide zeigen jeweils 500 × 500 Meter mit Norden oben. Vier Runden, je fünf Paare.','Setze die 20 Bildtafeln auf der Bodenkarte. Klicke jeweils dorthin, wo die Bildmitte liegt. Du kannst jede Tafel bis zur Prüfung versetzen. Ab zwölf Treffern mit höchstens 150 m Abstand öffnet sich die Tür.'];
+ if(level===1){close();return}
+ const text=['','','Finde zu jeder Karte das passende Luftbild. Die obere Reihe zeigt Karten, die untere Luftbilder. Beide zeigen jeweils 500 × 500 Meter mit Norden oben. Vier Runden mit fünf Paaren. Danach verbindest du Höhenlinien, Schrägansicht und Profil.','Setze die 20 Bildtafeln auf der Bodenkarte. Klicke jeweils dorthin, wo die Bildmitte liegt. Du kannst jede Tafel bis zur Prüfung versetzen. Ab zwölf Treffern mit höchstens 150 m Abstand öffnet sich die Tür.'];
  modal('<div class="tag">Raum 0'+level+' / 03</div><h2>'+titles[level]+'</h2><p>'+text[level]+'</p>'+(level===3?'<p>Gehe mit WASD. Ziehe die Maus zum Umsehen. Mit M wechselst du zur Draufsicht. Das Mausrad zoomt dort.</p>':''),true);
- paper.append(button(level===3?'Zur Bodenkarte':'Aufgabe starten',level===1?quiz:level===2?memory:close,'dark'))
+ paper.append(button(level===3?'Zur Bodenkarte':'Aufgabe starten',level===2?memory:close,'dark'))
 }
 let success=0,errors=0,moves=0;
+function textDoor(){
+ return plane(0,0,0,1.85,.62,label('WEITER  ↑','#0c7955'),0)
+}
 function unlock(){
- done=true;door.material.color.set('#119267');close();guide.hidden=true
+ done=true;door.material.color.set('#119267');
+ if(level===1){
+  door.position.z-=.015;
+  const panel=textDoor();panel.position.set(door.position.x,1.7,-8.25);
+ }
+ close();guide.hidden=true
 }
 function advance(){
  if(!done)return;
- if(level<3){room(level+1);intro();return}
- modal('<div class="tag">Wädenswil · Alle drei Türen offen</div><h2>Du bist draussen!</h2><p>Du hast zwölf Kartensignaturen entschlüsselt und alle zwanzig Bildpaare gefunden.</p><p class="feedback">'+success+' von 20 Tafeln liegen höchstens 150 m vom Ziel entfernt.</p>',true);
+ if(level<3){document.exitPointerLock?.();room(level+1);intro();return}
+ modal('<div class="tag">Wädenswil · Alle drei Türen offen</div><h2>Du bist draussen!</h2><p>Du hast zwölf Kartensignaturen entschlüsselt und alle zwanzig Bildpaare gefunden und neun Geländeformen aus drei Blickwinkeln erkannt.</p><p class="feedback">'+success+' von 20 Tafeln liegen höchstens 150 m vom Ziel entfernt.</p>',true);
  paper.append(button('Ergebnisse ansehen',results),button('Neu spielen',()=>location.reload(),'dark'))
 }
+let galleryState={};
+function drawGallery(state){
+ galleryState=state;
+ const {held,walking,complete,tip,answered,right}=state;
+ $('bar').textContent=complete?'Alle 21 richtig · Gehe durch die grüne Tür im Norden.':tip|| (held?'Karte '+held.letter+' · Klicke auf das passende Gelände.':answered===21?'21 / 21 bearbeitet · Drücke den roten Buzzer.':answered+' / 21 bearbeitet · '+(answered?'Signaturen und Reliefkarten':'Wähle eine Antwort an der Wand.'));
+ tray.hidden=!held;
+ if(held){tray.replaceChildren();const t=document.createElement('small');t.textContent='Karte '+held.letter+' · Norden oben';tray.append(t,cut(forms[held.id].contour,0,0,512,512));tray.append('Q · Zurücklegen')}
+ const a=$('actions');a.replaceChildren();
+ const hint=document.createElement('span');hint.style.fontSize='14px';hint.textContent=walking?'WASD · Leertaste zum Abspringen':document.pointerLockElement===view?'WASD · Rechtsklick aufs Modell · H für Hilfe':'Ins Bild klicken · WASD gehen · H für Hilfe';
+ a.append(hint,button('Hilfe',()=>guide.hidden=!guide.hidden));
+ guide.innerHTML='<b>Museum</b><br>Gehe zu den vier Wänden. Klicke bei grünen Tafeln auf die richtige Antwort. Nimm braune Karten mit und setze sie auf das passende Quadrat im Sand. Norden ist bei der Tür.<br><br>Rechtsklick auf den Sand zum Aufsteigen. Leertaste zum Absteigen. Eine belegte Stelle tauscht die Karten.<br><br>○ bearbeitet · ✓ richtig · × korrigieren<br>Drücke den roten Buzzer an der Südostecke. H schliesst diese Hilfe.'
+}
 function renderHUD(){
- $('bar').innerHTML='<strong>0'+level+' &nbsp; '+titles[level]+'</strong> '+(done?'Tür offen':level===3?placed.filter(Boolean).length+' / 20 Tafeln gesetzt':level===1?qi+' / 12 gelöst':round*5+pairs.size+' / 20 Paare');
+ $('aim').hidden=level!==1;
+ if(level===1){drawGallery(galleryState.answered==null?{answered:0}:galleryState);return}
+ $('bar').innerHTML='<strong>0'+level+' &nbsp; '+titles[level]+'</strong> '+(done?'Tür offen':level===3?placed.filter(Boolean).length+' / 20 Tafeln gesetzt':bonusStage?'Gelände-Memory':round*5+pairs.size+' / 20 Paare');
  const a=$('actions');a.replaceChildren();tray.hidden=level!==3;
- if(level<3&&!done)a.append(button('Aufgabe öffnen',level===1?quiz:memory,'accent'));
+ if(level<3&&!done)a.append(button('Aufgabe öffnen',memory,'accent'));
  if(level===3){
   showTile();
   a.append(button(top?'Begehen':'Draufsicht',toggleView));
@@ -155,26 +191,10 @@ const questions=[
  [15,53,79,'Was zeigen die eng benachbarten braunen Linien?','Einen steilen Hang','Eine Ebene|Eine Bahnlinie','Höhenlinien verbinden Punkte gleicher Höhe. Je enger sie liegen, desto steiler ist der Hang.'],
  [8,24,58,'Was bedeutet die schwarze Zahl 616 beim Punkt?','Höhe in Metern über Meer','Strassennummer|Distanz zum See','Eine Höhenkote gibt die Höhe eines bestimmten Punktes an.']
 ];
-let qi=0;
-function quiz(){
- const [id,x,y,q,correct,other,why]=questions[qi];
- modal('<div class="row"><div class="tag">Signaturen · '+(qi+1)+' / 12 &nbsp; · &nbsp; 1 : 25 000</div><button id="back">Zum Raum</button></div><div class="quiz"><div id="sample"></div><div><h2>'+q+'</h2><div id="answers"></div><div id="feedback" role="status"></div></div></div>');
- $('back').onclick=close;
- const c=cut(id===20?sihl:original[0][id],0,0,320,320),g=c.getContext('2d');
- for(const [color,line] of [['white',6],['#cd381f',3]]){g.beginPath();g.arc(x*3.2,y*3.2,35,0,7);g.strokeStyle=color;g.lineWidth=line;g.stroke()}
- $('sample').append(c);
- mixed([correct,...other.split('|')]).forEach(ans=>{
-  const b=button(ans,()=>{
-   if(ans!==correct){errors++;b.disabled=true;b.className='wrong';$('feedback').textContent='Schau noch einmal auf die markierte Stelle.';return}
-   b.className='right';for(const el of $('answers').children)el.disabled=true;
-   $('feedback').textContent=why;$('back').hidden=true;
-   $('feedback').append(button(qi===11?'Tür öffnen':'Weiter',()=>{qi++;qi===12?unlock():quiz()},'dark'))
-  });$('answers').append(b)
- })
-}
 const deck=mixed(range(20));let round=0,pairs=new Set(),cards=[],up=[],open=false,waiting=false,lastName='';
 function deal(){const five=deck.slice(round*5,round*5+5);cards=[...mixed(five),...mixed(five)];up=[];pairs.clear();lastName=''}
 function memory(){
+ if(bonusStage)return triple();
  if(!cards.length)deal();
  modal('<div class="row"><div class="tag">Kartenpaare · Runde '+(round+1)+' / 4</div><div id="options"></div></div><h2>Was gehört zusammen?</h2><p>Oben Karte, unten Luftbild. Wähle je eine Karte pro Reihe.</p><div class="cards" id="cards"></div><div class="row" style="margin-top:16px"><strong id="status"></strong><div id="next"></div></div>');
  $('options').append(button(open?'Verdecken':'Offen üben',()=>{open=!open;memory()}),button('Zum Raum',close));
@@ -192,7 +212,7 @@ function memory(){
  });
  $('status').textContent=waiting?'Diese Ausschnitte zeigen verschiedene Orte.':lastName||pairs.size+' / 5 Paare';
  if(waiting)$('next').append(button('Noch einmal',()=>{up=[];waiting=false;lastName='';memory()},'dark'));
- if(pairs.size===5)$('next').append(button(round===3?'Tür öffnen':'Nächste Runde',()=>{if(round===3)return unlock();round++;deal();memory()},'dark'))
+ if(pairs.size===5)$('next').append(button(round===3?'Gelände-Memory':'Nächste Runde',()=>{if(round===3){bonusStage=true;return triple()}round++;deal();memory()},'dark'))
 }
 function turn(i){
  if(waiting)return;
@@ -200,6 +220,33 @@ function turn(i){
  up.push(i);moves++;
  if(cards[up[0]]===cards[i]){pairs.add(cards[i]);lastName='✓ '+pts[cards[i]][0];up=[]}else waiting=true;
  memory()
+}
+let bonusStage=false,stage=0,triples=[],choice=[null,null,null],matched=new Set();
+const hills=mixed(range(9));
+function triple(){
+ if(!triples.length){
+  const ids=hills.slice(stage*3,stage*3+3);
+  triples=[mixed(ids),mixed(ids),mixed(ids)];choice=[null,null,null];matched.clear()
+ }
+ modal('<div class="row"><div class="tag">Gelände · '+(stage+1)+' / 3</div><button id="back">Zum Raum</button></div><h2>Welches Gelände passt?</h2><p>Wähle je ein Bild pro Reihe. Das Profil verläuft von West nach Ost durch die Mitte.</p><div id="tri"></div><div class="row"><strong id="report"></strong><div id="next"></div></div>');
+ $('back').onclick=close;
+ const full=choice.every(v=>v!==null),ok=full&&choice.every(v=>v===choice[0]);
+ if(ok)matched.add(choice[0]);
+ triples.forEach((ids,row)=>{
+  const line=document.createElement('div');line.className='tri';line.innerHTML='<strong>'+['Höhenlinien','Schrägansicht','Höhenprofil'][row]+'</strong>';
+  ids.forEach(id=>{
+   const b=button('',()=>{choice[row]=id;triple()});b.append(cut(forms[id][['contour','oblique','profile'][row]],0,0,512,512,360));
+   b.disabled=matched.has(id)||full;
+   if(matched.has(id))b.className='hit';
+   else if(choice[row]===id)b.className='chosen';
+   line.append(b)
+  });$('tri').append(line)
+ });
+ $('report').textContent=full?(ok?'Das passt!':'Vergleiche Gipfelzahl und Sattelhöhen nochmals.'):'';
+ if(full)$('next').append(button(matched.size===3?stage===2?'Tür öffnen':'Nächste Gruppe':ok?'Weiter':'Noch einmal',()=>{
+  if(matched.size===3){if(stage===2){bonusStage=false;unlock();return}stage++;triples=[]}
+  choice=[null,null,null];triple()
+ },'dark'))
 }
 const sequence=mixed(range(20)),types=mixed(range(20).map(i=>+(i<10))),placed=Array(20).fill(null);
 let current=0,checked=false;
@@ -279,12 +326,37 @@ function results(){
 }
 function click(e){
  updateView();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
- if(done&&ray.intersectObject(door).length)return advance();
- if(level!==3){if(!done&&ray.intersectObject(station).length)(level===1?quiz:memory)();return}
+ if(level!==1&&done&&ray.intersectObject(door).length)return advance();
+ if(level===1){gallery.interact(ray,false);return}
+ if(level!==3){if(!done&&ray.intersectObject(station).length)(memory)();return}
  const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
  if(p&&Math.abs(p.x)<=width/2&&Math.abs(p.z)<=depth/2)put(p)
 }
-view.onpointerdown=e=>{if(e.button!==0)return;view.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,s:0}};
+function aim(right=false){
+ updateView();ray.setFromCamera(new T.Vector2(0,0),camera);
+
+ gallery.interact(ray,right)
+}
+view.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('pointerlockchange',()=>{
+ keys.clear();if(level!==1||!gallery)return;
+ if(!document.pointerLockElement)gallery.leave();
+ renderHUD()
+});
+document.addEventListener('mousemove',e=>{
+ if(level!==1||document.pointerLockElement!==view)return;
+ if(Math.abs(e.movementX)>240||Math.abs(e.movementY)>240)return;
+ yaw-=e.movementX*.0022;pitch=clamp(pitch-e.movementY*.0022,-1.545,1.545)
+});
+let fallback=false;
+document.addEventListener('pointerlockerror',()=>{fallback=true});
+view.onpointerdown=e=>{
+ if(level===1){
+  if(document.pointerLockElement===view){if(e.button===0||e.button===2)aim(e.button===2);return}
+  if(e.button===2){updateView();ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);gallery.interact(ray,true);return}
+  if(!fallback&&view.requestPointerLock&&e.pointerType!=='touch'){try{view.requestPointerLock()?.catch(()=>fallback=true)}catch{fallback=true}return}
+ }
+if(e.button!==0)return;view.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,s:0}};
 view.onpointermove=e=>{
  if(!drag)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.s+=Math.abs(dx)+Math.abs(dy);
@@ -296,6 +368,11 @@ view.onwheel=e=>{if(top){e.preventDefault();scale(e.deltaY<0?1.22:.82)}};
 window.onkeydown=e=>{
  if(!home.hidden||!panel.hidden)return;
  const k=e.key.toLowerCase();keys.add(k);
+ if(level===1){
+  if(k==='h'&&!e.repeat)guide.hidden=!guide.hidden;
+  if(k==='q')gallery.drop();
+  if([' ','r','escape'].includes(k)){e.preventDefault();gallery.leave()}
+ }
  if(k.startsWith('arrow'))e.preventDefault();
  if(!e.repeat&&level===3&&k==='m')toggleView();
 };
