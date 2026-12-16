@@ -20,7 +20,7 @@ export function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade,chart=false)
    const z=first?l+a*gx+b*gy:q+(a-1)*gx+(b-1)*gy;
    const band=Math.round(z/step),dist=Math.abs(z-step*band);
    const grad=Math.sqrt((gx*dx)**2+(gy*dy)**2);
-   const radius=chart?(band%5===0?2.6:1.43):nx===269?2.85:band%5===0?2.05:1.05;
+   const radius=chart?(band%5===0?2.6:1.43):nx===269?(band%4===0?3:1.1):band%5===0?2.05:1.05;
    const line=chart&&z<.046?0:band>0&&grad>1e-6?(chart?.94:.79)*Math.max(0,Math.min(1,radius+.5-dist/grad)):0;
    const idx=Math.min(4095,Math.max(0,Math.round(z*4095)))*3;
    seed=(Math.imul(1664525,seed)+1013904223)>>>0;

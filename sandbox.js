@@ -2,10 +2,10 @@ import {canvas} from './raum.js';
 import {printTerrain,relief} from './terrain.js';
 import {rects,heights} from './raster.js';
 export const width=8.1,depth=width*165/269;
+export const sandColors=[[15,93,161],[56,173,212],[138,210,190],[68,147,87],[135,181,90],[203,207,124],[238,198,132],[204,135,84],[155,86,55],[128,84,66],[182,166,151],[255,253,242]];
 export function landscape(root){
  const grid=Float32Array.from(heights,z=>z/265);
- const palette=[[4,69,153],[17,141,215],[65,196,218],[20,140,79],[132,196,78],[231,228,134],[247,184,94],[232,104,49],[185,50,35],[133,45,47],[255,244,229]];
- const texture=printTerrain(grid,269,165,4096,2512,.2,palette,t=>t<.2?2*t:.4+(t-.2)*.75,false);
+ const texture=printTerrain(grid,269,165,4096,2512,.05,sandColors,t=>Math.sqrt(t),true);
  return relief(root,grid,269,165,width,depth,.79,texture)
 }
 export function field(p){

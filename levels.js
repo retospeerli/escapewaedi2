@@ -6,3 +6,5 @@ import * as level3 from './level3.js';
 
 // Position in der Liste = Levelnummer. Bestehende Einträge nicht umsortieren.
 export const levels=Object.freeze([tutorial,level1,level2,level3,level4]);
+
+export * as mountains from './level0b.js';

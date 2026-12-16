@@ -34,9 +34,10 @@ function transform(text, key, direction) {
 export const encrypt = (text, key) => transform(text, key, 1);
 export const decrypt = (text, key) => transform(text, key, -1);
 
+const mountainWord="BERGKAMM";
 export function codeForLevel(level, playerName) {
   const key = validateName(playerName);
-  const word = LEVEL_WORDS[level];
+  const word = level==='0b'?mountainWord:LEVEL_WORDS[level];
   if (!word) throw new Error('Für dieses Level gibt es keinen Zugangscode.');
   return encrypt(word, key);
 }
@@ -46,5 +47,6 @@ export function levelFromCode(code, playerName) {
   const input = String(code ?? '').trim().replace(/[a-z]/g, c => c.toUpperCase());
   if (!/^[A-Z]+$/.test(input) || !Object.values(LEVEL_WORDS).some(w => w.length === input.length)) return null;
   const word = decrypt(input, key);
+  if(word===mountainWord)return "0b";
   return Number(Object.keys(LEVEL_WORDS).find(n => LEVEL_WORDS[n] === word)) || null;
 }
