@@ -14,7 +14,7 @@ const questions=[
 ];
 import {T,room,group,block,face,label,canvas,tile,table,buzzer,action,mix} from './raum.js';
 export const TITLE='Kartenzeichen';
-export const INSTRUCTIONS='Hole ein Begriffsschild von einem der zwei Tische. Hänge es mit einem Klick an das passende Wandbild. Du kannst Schilder tauschen oder mit Q zurücklegen. Prüfe am roten Buzzer zwischen den Tischen.';
+export const INSTRUCTIONS='Nimm ein Begriffsschild von der Tischinsel. Auf jeder Seite stehen sechs Schilder. Hänge es mit einem Klick an das passende Wandbild. Du kannst Schilder tauschen oder mit Q zurücklegen. Prüfe am roten Buzzer auf der Tischinsel.';
 export function buildLevel(e){
  e.installWallMap();
  room(e,['karte','sihl'],([map,sihl],preview,signal)=>{
@@ -39,7 +39,7 @@ export function buildLevel(e){
   function mount(sign,slot){
    sign.slot=slot;
    if(slot){slot.sign=sign;paint(slot);sign.g.position.copy(slot.mount);sign.g.rotation.y=slot.angle}
-   else{sign.g.position.copy(sign.home);sign.g.rotation.y=0}
+   else{sign.g.position.copy(sign.home);sign.g.rotation.y=sign.homeYaw}
   }
   function assign(slot){
    if(!held){if(slot.sign)take(slot.sign);return}
@@ -50,7 +50,8 @@ export function buildLevel(e){
   }
   window.addEventListener('keydown',ev=>{if(ev.code==='KeyQ')take(null)},{signal});
   for(let i=0;i<12;i++){
-   const angle=(1-Math.floor(i/4))*Math.PI/2;
+   // West, Süd, Ost. Der Norden bleibt den Wandstationen und der Tür vorbehalten.
+   const angle=[Math.PI/2,Math.PI,-Math.PI/2][Math.floor(i/4)];
    const wall=group(e.levelRoot);wall.rotation.y=angle;
    const g=group(wall,(i%4-1.5)*3.8,2.1,-8.34);
    block(g,1.92,2.24,.09,0x764928);
@@ -59,19 +60,24 @@ export function buildLevel(e){
    const s={id:i,angle,ctx,image,mount:g.localToWorld(new T.Vector3(0,-1.34,.11))};
    slots.push(s);paint(s);action(e,g,()=>assign(s))
   }
-  for(const x of [-3.8,3.8])table(e,x,0,6.45);
+  // Zwei bündige Tische. Der Prüftaster liegt innerhalb des Tischgrundrisses.
+  for(const side of [-1,1])table(e,0,side*.46,7);
   mix(questions.map((_,i)=>i)).forEach((id,j)=>{
-   const x=(j<6?-3.8:3.8)+(j%3-1)*2.05,z=j%6<3?.24:-.22,y=z>0?1.05:1.49;
+   const side=j<6?1:-1,front=j%6<3;
+   const x=(j%3-1)*2.05-.35,z=side*(front?.77:.2),y=front?1.06:1.52;
    const g=group(e.levelRoot,x,y,z),name=questions[id][4],img=label(name);
+   g.rotation.y=side===1?0:Math.PI;
    block(g,1.85,.37,.055,0xbe9159);face(g,img,1.8,.33,0,0,.03);
    block(e.levelRoot,.04,y-.84,.04,0x735033,x,(y+.84)/2,z);
-   const s={id,g,img,name,home:g.position.clone()};signs.push(s);
+   const s={id,g,img,name,home:g.position.clone(),homeYaw:g.rotation.y};signs.push(s);
    action(e,g,()=>held&&s.slot?assign(s.slot):take(s))
   });
-  buzzer(e,0,1,()=>{
+  const button=buzzer(e,3.06,0,()=>{
    take(null);let n=0;
    for(const s of slots){const ok=s.sign?.id===s.id;if(ok)n++;paint(s,!s.sign?'':ok?'✓':'×')}
    if(n===12)e.completeLevel();else e.setTask(1,n+' / 12 richtig · Ergänze oder tausche Schilder.')
-  });status()
+  });
+  button.rotation.y=Math.PI/2;
+  status()
  })
 }
