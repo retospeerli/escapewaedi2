@@ -4397,9 +4397,9 @@ const T=Ge,canvas=Nn,mesh=Lr;
 
 // Die Projektion interpoliert dieselben Dreiecke wie PlaneGeometry.
 // Dadurch stimmen Gelände, Schummerung und Höhenlinien bis an den Kartenrand überein.
-function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade){
+function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade,chart=false){
  const ctx=canvas(w,h),image=ctx.createImageData(w,h),data=image.data;
- const ink=[51,37,26],lut=new Uint8ClampedArray(4096*3);
+ const ink=chart?[129,66,24]:[51,37,26],lut=new Uint8ClampedArray(4096*3);
  for(let i=0;i<4096;i++){
   const t=scale(i/4095)* (colors.length-1),j=Math.min(colors.length-2,Math.floor(t));
   for(let k=0;k<3;k++)lut[i*3+k]=colors[j][k]+(t-j)*(colors[j+1][k]-colors[j][k])
@@ -4415,12 +4415,12 @@ function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade){
    const z=first?l+a*gx+b*gy:q+(a-1)*gx+(b-1)*gy;
    const band=Math.round(z/step),dist=Math.abs(z-step*band);
    const grad=Math.sqrt((gx*dx)**2+(gy*dy)**2);
-   const radius=nx===269?2.85:band%5===0?2.05:1.05;
-   const line=band>0&&grad>1e-6?.79*Math.max(0,Math.min(1,radius+.5-dist/grad)):0;
+   const radius=chart?(band%5===0?2.6:1.43):nx===269?2.85:band%5===0?2.05:1.05;
+   const line=chart&&z<.046?0:band>0&&grad>1e-6?(chart?.94:.79)*Math.max(0,Math.min(1,radius+.5-dist/grad)):0;
    const idx=Math.min(4095,Math.max(0,Math.round(z*4095)))*3;
    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
    const grit=(seed/4294967296-.5)*12;
-   const light=shade?1+Math.max(-.31,Math.min(.17,(gx+gy)*10)):1;
+   const light=shade?1+Math.max(-.31,Math.min(.17,(gx+gy)*(chart?8:10))):1;
    for(let k=0;k<3;k++)data[p++]=(lut[idx+k]*light+grit)*(1-line)+ink[k]*line;
    data[p++]=255
   }
@@ -4454,12 +4454,19 @@ const {printTerrain,relief}=atlasTerrain(),width=mn,depth=gn,heights=M0;
 function E0(r){let e=(r.x/mn+.5)*269,t=(r.z/gn+.5)*165;return Th.findIndex(([i,n,s,a])=>e>=s&&e<s+78&&t>=a&&t<a+46)}function w0(r,e){let[t,i]=Th[e],n=Nn(780,560);return n.fillStyle="#fff",n.fillRect(0,0,780,560),n.drawImage(r,t,i+2,80,43,0,18,780,419),n.fillStyle="#143d42",n.fillRect(0,460,780,100),n.fillStyle="white",n.font="bold 72px system-ui",n.textAlign="center",n.fillText(String.fromCharCode(65+e),390,535),n.canvas}var mn,gn,b0=Xt(()=>{go();S0();mn=8.1,gn=mn*165/269});var Up={};Yi(Up,{INSTRUCTIONS:()=>zS,TITLE:()=>OS,buildLevel:()=>HS});function HS(r){Ur(r,["linien"],([e],t,i)=>{r.pitch=-.16,r.applyView();let n=Yt(r.levelRoot),s=_0(n,e),a=Yt(r.levelRoot);jt(a,mn+.12,.7,gn+.12,8869688,0,.38,0);for(let f of[-1,1])jt(a,mn+.2,.17,.1,13341787,0,.76,f*(gn/2+.05)),jt(a,.1,.17,gn,13341787,f*(mn/2+.05),.76,0);bi(a,kn("NORDEN   \u2191"),1.55,.29,0,.48,gn/2+.11),r.addFurniture(a,new Ge.Box3().setFromObject(a)),r.mainTableHalf={x:mn/2,z:gn/2},Pr(r,-7.67,0,9,Math.PI/2),bi(r.levelRoot,kn("H\xD6HENLINIEN   /   A \u2013 I"),4,.55,-8.28,2.65,0).rotation.y=Math.PI/2;let o=!1,l=r.camera.position.clone(),c=r.yaw,h=0,d=bh(r,t,i,u);Cs([...Array(9).keys()]).forEach((f,x)=>{let m=d.add(w0(e,f),[-7.67,.84,(4-x)*.96],.83,.717948717948718,f);m.group.rotation.y=Math.PI/2});function u(){let f=d.items.filter(x=>x.placed).length;r.setTask(1,r.walk?o?"Springe mit der Leertaste zur\xFCck.":"Gehe mit WASD oder den Pfeiltasten \xFCber die H\xFCgel.":h===0?"Gehe mit WASD oder den Pfeiltasten und sieh dich mit der Maus um.":o?d.held?"Stecke Tafel "+String.fromCharCode(65+d.held.id)+" in das passende Gel\xE4nde.":f===9?"Dr\xFCcke den roten Buzzer rechts an der Sandbox.":f?f+" / 9 Tafeln gesetzt":"Nimm eine Bildtafel vom Tisch an der linken Wand.":"Rechtsklick auf die Sandbox zum Aufsteigen.")}function p(f){d.held&&(d.held.group.scale.setScalar(.5),d.place(f,E0(f)))}Qi(r,s,()=>{let f=r.aimGround();f&&p(f.point)}),r.setupTerrain({root:n,meshes:[s],size:{width:mn,depth:gn,height:2}},p,(f,x,m)=>{f&&(h=1),m>.025&&(o=!0),u()}),r.terrain.boards=d.items.map(f=>({group:f.group,plate:f.group})),Fr(r,4.47,2.87,()=>{if(!o||d.items.some(x=>!x.placed)){u();return}let f=d.check(x=>x.value===x.id);f===9?r.completeLevel():r.setTask(1,f+" / 9 richtig \xB7 Versetze die rot umrandeten Tafeln.")}),r.setUpdate(()=>{d.update(),!h&&l.distanceTo(r.camera.position)>.3&&(Math.abs(r.yaw-c)>.06||Math.abs(r.pitch+.16)>.06)&&(h=1,u()),!o&&r.walk?.travel>.025&&(o=!0,u())}),u()})}var OS,zS,T0=Xt(()=>{go();b0();OS="AR-Sandbox",zS="Gehe auf der Sandbox umher und springe wieder ab. Hole die neun Bildtafeln am Tisch an der linken Wand. Stecke jede in die passende H\xFCgelform. Die T\xFCr liegt im Norden. Pr\xFCfe am roten Buzzer."});var Pp={};Yi(Pp,{INSTRUCTIONS:()=>GS,PLACEHOLDER:()=>WS,TITLE:()=>VS,buildLevel:()=>JS});function orientModule(){
  const T=Ge,group=Yt,block=jt,face=bi,label=kn,action=Qi,buzzer=Fr;
  const {printTerrain,relief}=atlasTerrain();
-const TITLE='Karte ausrichten';
+const TITLE='Sechs Landschaften';
 const PLACEHOLDER=false;
-const INSTRUCTIONS='Vergleiche die Schlucht, die Gipfel und die Hügel mit der Karte auf dem Nebentisch. Die Karte ist halb so gross wie die Sandbox. Klicke sie an und drehe sie mit E oder Q, bis beides gleich ausgerichtet ist. Prüfe mit dem roten Buzzer.';
-
-// Festes Modell einer Berglandschaft mit Flussschlucht und Seitental.
-function mountainGrid(n){
+const INSTRUCTIONS='Nimm mit einem Klick eine Karte vom Ausgabetisch. Klicke auf das freie Pult neben dem passenden Gelände. Drehe die Karte mit E oder Q. Um sie zu versetzen, klicke die ausgewählte Karte nochmals an. Jeder rote Buzzer prüft alle sechs Stationen.';
+function mountainGrid(n,id){
+ const seed=400*Math.random(),shift=.09*(Math.random()-.5);
+ const peaks=[
+ [[.2,.2,.8,.15,.2],[.39,.34,.51,.13,.13],[.8,.68,.32,.17,.21]],
+ [[.2,.74,.7,.15,.16],[.77,.18,.75,.18,.16],[.79,.79,.41,.14,.14]],
+ [[.25,.51,.78,.17,.32],[.76,.56,.67,.16,.31],[.82,.14,.24,.09,.09]],
+ [[.44,.24,.78,.27,.14],[.72,.36,.49,.17,.17],[.13,.76,.28,.1,.1]],
+ [[.25,.28,.49,.16,.18],[.7,.74,.8,.22,.16],[.79,.3,.4,.14,.15]],
+ [[.5,.5,.8,.2,.21],[.26,.62,.46,.12,.16],[.78,.36,.25,.11,.11]]
+ ][id].map(([x,z,h,w,d])=>[x+shift,z+.08*(Math.random()-.5),h,w,d]);
  const grid=new Float32Array((n+1)**2);
  function noise(x,y){
   const i=Math.floor(x),j=Math.floor(y),smooth=t=>t*t*(3-2*t);
@@ -4470,35 +4477,73 @@ function mountainGrid(n){
  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
   const x=i/n,z=j/n;
   let detail=0;
-  for(let f=5;f<=160;f*=2)detail+=(noise(x*f,z*f)-.5)/f;
+  for(let f=5;f<=160;f*=2)detail+=(noise(x*f+seed,z*f+seed)-.5)/f;
   const peak=(a,b,w,d)=>Math.exp(-(((x-a)/w)**2+((z-b)/d)**2));
-  const spine=z-.27-.115*Math.sin(x*8)-detail*.44;
-  const ridge=.32*Math.exp(-((spine/.13)**2))*peak(.31,.27,.38,.65);
-  const mountains=.53*peak(.2,.36,.15,.17)+.43*peak(.43,.19,.1,.145)+ridge;
-  const hills=.38*peak(.78,.66,.14,.12)+.22*peak(.87,.43,.1,.1)+.24*peak(.31,.8,.105,.085);
-  const land=.14+.09*(1-z)+mountains+hills+detail*(.43+mountains*1.55);
-  const channel=Math.abs(x-(.55+.115*Math.sin(z*6.4+.65)+.044*Math.sin(z*16)+.12*detail));
-  const branch=x<.53?Math.abs(z-(.52+.08*Math.sin(9*x)+.32*detail))+.85*Math.max(0,x-.46):1;
-  const dist=Math.min(channel,branch+.012);
-  const bed=.012+.032*(1-z);
-  grid[j*(n+1)+i]=Math.min(1,bed+Math.max(0,land-bed)*(1-Math.exp(-Math.max(0,dist-.008)*19)))
+  let mountains=0;
+  for(const [a,b,h,w,d] of peaks)mountains+=h*peak(a,b,w,d);
+  const land=.13+.07*(1-z)+mountains+.15*peak(.14,.44,.09,.1)+.13*peak(.68,.14,.12,.07)+detail*(.48+mountains*1.45);
+  const sin=Math.sin;
+  const path=[x-.57-.14*sin(6*z),x-.16-.67*z-.06*sin(10*z),x-.51-.046*sin(12*z),
+    z-.6-.105*sin(7*x),z-.15-.74*x-.13*sin(6*x),x-.31-.19*sin(5*z+2.4)][id];
+  const channel=Math.abs(path-shift-.16*detail);
+  const lake=id===1?peak(.54,.52,.14,.1):id===3?peak(.47,.55,.23,.13):id===5?peak(.15,.37,.1,.15):0;
+  const bed=.012+.02*(1-z);
+  grid[j*(n+1)+i]=Math.min(1,bed+Math.max(0,land-bed)*(1-Math.exp(-Math.max(0,channel-.009)*17))*Math.max(0,1-1.6*lake))
  }
  return grid
 }
+function hall(e){
+ const p=e.levelRoot,R=15;
+ e.doorShiftZ=e.roomHalf-R;e.roomHalf=R;
+ for(const wall of e.roomShell)wall.visible=false;
+ for(const part of e.portalParts)part.object.position.z=part.z+e.doorShiftZ;
+ const floor=block(p,30,.17,30,0xffffff,0,-.085,0);
+ floor.material=e.roomShell[0].material.clone();
+ if(floor.material.map){floor.material.map=floor.material.map.clone();floor.material.map.repeat.multiplyScalar(30/17);floor.material.map.needsUpdate=true}
+ block(p,30,.18,30,0x566d7b,0,7.58,0);
+ block(p,30,7.5,.2,0x617686,0,3.75,R);
+ const gap=1.475;
+ for(const s of [-1,1]){
+  block(p,.2,7.5,30,0x617686,s*R,3.75,0);
+  block(p,R-gap,7.5,.2,0x617686,s*(R+gap)/2,3.75,-R);
+  for(const z of [-9,-1.65,5.7]){
+   const strip=block(p,6,.09,.35,0xffffff,s*7,7.32,z);
+   strip.material.emissive.setHex(0xd9faff)
+  }
+ }
+ block(p,2*gap,3.6,.2,0x617686,0,5.7,-R);
+ face(p,label('KARTENAUSGABE'),6,.65,0,3.2,14.86).rotation.y=Math.PI
+}
+function shuffle(){
+ const a=[0,1,2,3,4,5];
+ for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a
+}
 function buildLevel(e){
- e.setMainTableVisible(false);e.interactionReach=4.6;
- e.camera.position.set(0,1.7,4.75);e.pitch=-.32;e.applyView();
- const n=320,size=4,root=group(e.levelRoot,-1.7,0,0),grid=mountainGrid(n);
- const colors=[[15,93,161],[56,173,212],[138,210,190],[68,147,87],[135,181,90],[203,207,124],[238,198,132],[204,135,84],[155,86,55],[128,84,66],[182,166,151],[255,253,242]];
- const print=printTerrain(grid,n,n,2560,2560,.05,colors,t=>Math.sqrt(t),true);
- const land=relief(root,grid,n,n,size,size,.94,print);
- function desk(x,w,y){
-  const d=group(e.levelRoot,x,0,0);
-  block(d,w,.13,w,0xb8814b,0,y-.065,0);
-  for(const a of [-1,1])for(const b of [-1,1])block(d,.12,y-.13,.12,0x26343d,a*(w/2-.18),(y-.13)/2,b*(w/2-.18));
+ e.setMainTableVisible(false);e.interactionReach=4.8;hall(e);
+ e.camera.position.set(0,1.7,13.85);e.pitch=-.34;e.applyView();
+ const n=192,size=4,cards=[],stations=[],lands=[],step=Math.PI/12;
+ const swiss=[[39,142,207],[90,183,224],[251,250,239],[247,248,235],[161,211,144],[132,198,111],[175,219,159],[244,244,227],[251,249,240],[239,235,225],[242,240,230],[254,253,249]];
+ let selected=null,hand=null;
+ const credit=Array.from(document.querySelectorAll("small")).find(t=>t.textContent.trim()==="Karten © swisstopo");
+ if(credit)credit.hidden=true;
+ const preview=document.createElement('canvas');preview.width=preview.height=400;
+ preview.style.cssText='position:fixed;bottom:3%;left:2%;width:min(22vw,260px);border:5px solid ivory;pointer-events:none;z-index:15';
+ preview.hidden=true;document.body.append(preview);
+ function desk(x,w,y,z,dz=w){
+  const d=group(e.levelRoot,x,0,z);
+  block(d,w,.13,dz,0xb8814b,0,y-.065,0);
+  for(const a of [-1,1])for(const b of [-1,1])block(d,.12,y-.13,.12,0x26343d,a*(w/2-.18),(y-.13)/2,b*(dz/2-.18));
   e.addFurniture(d,new T.Box3().setFromObject(d));return d
  }
- const sand=desk(-1.7,4.16,.759);
+ for(const side of [-1,1])desk(side*5.65,9,.82,10.55,2.4);
+ const order=shuffle(),variants=shuffle();
+ for(let i=0;i<6;i++){
+  const x=i%2?5:-9,z=-9+Math.floor(i/2)*7.35;
+  const root=group(e.levelRoot,x,0,z),grid=mountainGrid(n,variants[i]);
+ const colors=[[15,93,161],[56,173,212],[138,210,190],[68,147,87],[135,181,90],[203,207,124],[238,198,132],[204,135,84],[155,86,55],[128,84,66],[182,166,151],[255,253,242]];
+ const print=printTerrain(grid,n,n,1280,1280,.05,colors,t=>Math.sqrt(t),true);
+ const land=relief(root,grid,n,n,size,size,.94,print);
+ const sand=desk(x,4.16,.759,z);
  for(const side of [-1,1]){
   block(sand,4.16,.11,.08,0xbd8b55,0,.755,side*2.04);
   block(sand,.08,.11,4,0xbd8b55,side*2.04,.755,0)
@@ -4516,38 +4561,96 @@ function buildLevel(e){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(edge,3));g.setIndex(indices);
   root.add(new T.Mesh(g,new T.MeshBasicMaterial({color:0xa47950,side:T.DoubleSide})))
  }
- e.setupTerrain({root,meshes:[land],size:{width:size,depth:size,height:1.8}},()=>{},()=>status());
- const board=desk(2.65,3.15,.82),paper=group(board,0,.853,0);
- const rim=block(paper,2.065,.048,2.065,0xfff4da);
- const sheet=face(paper,print,size/2,size/2,0,.025,0);
- sheet.rotation.x=-Math.PI/2;
- face(board,label('KARTE    1 : 2     ·     Q  ↶       ↷  E'),2.4,.2,0,.823,1.445).rotation.x=-Math.PI/2;
- const step=Math.PI/12;
- let turns=1+Math.floor(Math.random()*23),selected=false,angle=turns*step;
- paper.rotation.y=angle;
- function status(){
-  e.setTask(1,e.walk?'Leertaste · Zurück zum Tisch':selected?'Q ↶   15°   ↷ E    ·    Am Buzzer prüfen':'Klicke die Karte auf dem rechten Tisch an.')
+  lands.push(land);
+  const board=desk(x+4.12,3.12,.82,z);
+  const pad=block(board,2.96,.015,2.96,0x243d46,0,.824,0);
+  face(board,label('KARTE  '+(i+1)+'     ·     1 : 2'),2,.34,0,.84,0).rotation.x=-Math.PI/2;
+  face(sand,label('RELIEF   '+(i+1)),1.7,.31,0,.58,2.09);
+  const slot={i,board,pad,point:new T.Vector3(x+4.12,.864,z)};
+  stations.push(slot);action(e,board,()=>drop(slot));
+  buzzer(e,x+2.46,z+1.93,check);
+  const image=printTerrain(grid,n,n,1536,1536,.04,swiss,t=>Math.min(1,t*1.12+.055),true,true);
+  const j=order[i],home=new T.Vector3((j%3-1)*3+(j<3?-5.65:5.65),.855,10.55);
+  const paper=group(e.levelRoot);paper.position.copy(home);
+  const rim=block(paper,2.07,.048,2.07,0xfff4da);
+  face(paper,image,2,2,0,.026,0).rotation.x=-Math.PI/2;
+  const card={i,home,paper,image,rim,turn:1+Math.floor(Math.random()*23),slot:null};
+  cards.push(card);action(e,paper,()=>pick(card))
  }
- action(e,paper,()=>{selected=true;rim.material.color.setHex(0x29dec4);status()});
- const keys=ev=>{
-  if(!selected||!e.locked||e.walk||e.state!=='playing'||e.dialogOpen||!['KeyE','KeyQ'].includes(ev.code))return;
+ function status(){
+  const count=cards.filter(c=>c.slot).length;
+  e.setTask(1,e.walk?'Leertaste · Zum Tisch zurück':hand?'Karte auf ein Pult legen · R zurück':selected?'Q ↶  15°  ↷ E   ·   Nochmals anklicken zum Versetzen':count===6?'Prüfe mit einem roten Buzzer.':count+' / 6 Karten · Nimm eine Karte am Ausgabetisch.')
+ }
+ function highlight(c){
+  if(selected)selected.rim.material.color.setHex(0xfff4da);
+  selected=c;if(c)c.rim.material.color.setHex(0x25dfbc);
+  status()
+ }
+ function pick(c){
+  if(hand){if(c.slot)drop(c.slot);else cancel();return}
+  if(c.slot&&selected!==c){highlight(c);return}
+  hand=c;c.paper.visible=false;preview.hidden=false;
+  preview.getContext('2d').drawImage(c.image,0,0,400,400);
+  preview.style.transform='rotate('+(-c.paper.rotation.y)+'rad)';
+  highlight(null)
+ }
+ function cancel(){
+  if(hand)hand.paper.visible=true;
+  hand=null;preview.hidden=true;highlight(null)
+ }
+ function mount(c,s){
+  c.slot=s;c.paper.position.copy(s?s.point:c.home);
+  if(s){s.card=c;s.pad.material.color.setHex(0x243d46)}
+  else{c.paper.rotation.y=0;c.rim.material.color.setHex(0xfff4da)}
+ }
+ function drop(s){
+  if(!hand){if(s.card)pick(s.card);else e.setTask(1,'Hole eine Karte am Ausgabetisch.');return}
+  const c=hand,old=c.slot,other=s.card;
+  if(old){old.card=null;old.pad.material.color.setHex(0x243d46)}
+  if(other&&other!==c)mount(other,old);
+  mount(c,s);c.paper.rotation.y=c.turn*step;c.paper.visible=true;
+  hand=null;preview.hidden=true;highlight(c)
+ }
+ function check(){
+  if(hand||cards.some(c=>!c.slot)){e.setTask(1,'Ordne zuerst alle sechs Karten zu.');return}
+  if(cards.some(c=>Math.abs(c.turn*step-c.paper.rotation.y)>.001))return;
+  highlight(null);
+  let right=0;
+  for(const c of cards){
+   const ok=c.slot.i===c.i,done=ok&&c.turn%24===0;
+   if(done)right++;
+   c.slot.pad.material.color.setHex(done?0x159456:ok?0xe29417:0xca382a)
+  }
+  if(right===6)e.completeLevel();else e.setTask(1,right+' / 6 richtig · Rot tauschen, Orange drehen.')
+ }
+ function key(ev){
+  if(!e.locked||e.walk||e.state!=='playing'||e.dialogOpen)return;
+  if(ev.code==='KeyR'){cancel();return}
+  if(!selected||!['KeyE','KeyQ'].includes(ev.code))return;
   ev.preventDefault();ev.stopImmediatePropagation();
   if(ev.repeat)return;
-  turns+=ev.code==='KeyE'?-1:1;status();e.audio.play('click')
- };
- window.addEventListener('keydown',keys,true);
- e.setCleanup(()=>window.removeEventListener('keydown',keys,true));
+  if(!e.withinReach(selected.paper)){highlight(null);return}
+  selected.turn+=ev.code==='KeyE'?-1:1;selected.slot.pad.material.color.setHex(0x243d46);e.audio.play('click')
+ }
+ window.addEventListener('keydown',key,true);
+ e.setCleanup(()=>{window.removeEventListener('keydown',key,true);preview.remove();if(credit)credit.hidden=false});
  e.setUpdate(dt=>{
-  const target=turns*step;
-  angle+=Math.max(-dt*2.6,Math.min(dt*2.6,target-angle));paper.rotation.y=angle
+  for(const c of cards)if(c.slot){
+   const delta=c.turn*step-c.paper.rotation.y;
+   c.paper.rotation.y+=Math.max(-dt*2.6,Math.min(dt*2.6,delta))
+  }
  });
- buzzer(e,.68,1.96,()=>{
-  if(!selected)return status();
-  if(Math.abs(turns*step-angle)>.001){e.setTask(1,'Warte bis die Karte stillsteht und prüfe nochmals.');return}
-  if(turns%24===0)e.completeLevel();
-  else e.setTask(1,'Vergleiche den Flusslauf und die höchsten Gipfel. Drehe weiter mit Q oder E.')
+ // Erster Strahl über alle Tische, danach auf die betretene Sandbox begrenzen.
+ const all={root:e.levelRoot,meshes:lands,size:{width:30,depth:30,height:2}};
+ e.setupTerrain(all,()=>{},on=>{
+  if(on){
+   const p=e.camera.position;
+   const m=lands.find(a=>Math.abs(a.parent.position.x-p.x)<=2.001&&Math.abs(a.parent.position.z-p.z)<=2.001);
+   if(m)e.terrain.relief={root:m.parent,meshes:[m],size:{width:4,depth:4,height:2}}
+  }else e.terrain.relief=all;
+  status()
  });
- status()
+ e.levelRoot.updateMatrixWorld(true);status()
 }
  return {TITLE,INSTRUCTIONS,PLACEHOLDER,buildLevel}
 }

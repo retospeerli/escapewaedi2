@@ -2,9 +2,9 @@ import {T,canvas,mesh} from './raum.js';
 
 // Die Projektion interpoliert dieselben Dreiecke wie PlaneGeometry.
 // Dadurch stimmen Gelände, Schummerung und Höhenlinien bis an den Kartenrand überein.
-export function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade){
+export function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade,chart=false){
  const ctx=canvas(w,h),image=ctx.createImageData(w,h),data=image.data;
- const ink=[51,37,26],lut=new Uint8ClampedArray(4096*3);
+ const ink=chart?[129,66,24]:[51,37,26],lut=new Uint8ClampedArray(4096*3);
  for(let i=0;i<4096;i++){
   const t=scale(i/4095)* (colors.length-1),j=Math.min(colors.length-2,Math.floor(t));
   for(let k=0;k<3;k++)lut[i*3+k]=colors[j][k]+(t-j)*(colors[j+1][k]-colors[j][k])
@@ -20,12 +20,12 @@ export function printTerrain(grid,nx,ny,w,h,step,colors,scale,shade){
    const z=first?l+a*gx+b*gy:q+(a-1)*gx+(b-1)*gy;
    const band=Math.round(z/step),dist=Math.abs(z-step*band);
    const grad=Math.sqrt((gx*dx)**2+(gy*dy)**2);
-   const radius=nx===269?2.85:band%5===0?2.05:1.05;
-   const line=band>0&&grad>1e-6?.79*Math.max(0,Math.min(1,radius+.5-dist/grad)):0;
+   const radius=chart?(band%5===0?2.6:1.43):nx===269?2.85:band%5===0?2.05:1.05;
+   const line=chart&&z<.046?0:band>0&&grad>1e-6?(chart?.94:.79)*Math.max(0,Math.min(1,radius+.5-dist/grad)):0;
    const idx=Math.min(4095,Math.max(0,Math.round(z*4095)))*3;
    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
    const grit=(seed/4294967296-.5)*12;
-   const light=shade?1+Math.max(-.31,Math.min(.17,(gx+gy)*10)):1;
+   const light=shade?1+Math.max(-.31,Math.min(.17,(gx+gy)*(chart?8:10))):1;
    for(let k=0;k<3;k++)data[p++]=(lut[idx+k]*light+grit)*(1-line)+ink[k]*line;
    data[p++]=255
   }
